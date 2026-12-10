@@ -1,0 +1,37 @@
+name: IMZA120R034M2H thermal simulation
+
+on:
+  push:
+    branches:
+      - thermal-sim-imza120r034m2h-20261210
+    paths:
+      - "thermal/imza120r034m2h/**"
+      - ".github/workflows/imza120r034m2h-thermal.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  thermal-simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout isolated simulation branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Pulsim and plotting dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "pulsim==3.0.1" "numpy>=2.0" "matplotlib>=3.7"
+      - name: Run Foster thermal simulation
+        run: python thermal/imza120r034m2h/run_sim.py
+      - name: Upload simulation outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: IMZA120R034M2H-thermal-results
+          path: thermal/imza120r034m2h/output/
+          if-no-files-found: error
